@@ -3,8 +3,6 @@
 > **The Ultimate Android-Powered Cyber-Concierge Dashboard for Premium Ride-Hailing.**
 > ライドシェア時代の革命。日本のタクシードライバーが到達した、究極の車載多言語コンシェルジュ・システム。
 
-![PWA UI](screen.png)
-
 ## 🏎️ What is this? (プロジェクト概要)
 This is a hyper-premium, vehicle-optimized **PWA (Progressive Web App)** designed strictly to fit the dashboard of a rooted **Google Pixel 6a (Android 16)** in full landscape mode.
 
@@ -54,3 +52,5 @@ This is a hyper-premium, vehicle-optimized **PWA (Progressive Web App)** designe
 3. Tap the icon, secure it to your dashboard, and start driving toward that **5-Star Uber Review! 🌟**
 
 Developed by **ikifuse** — *Engineered for safety, automated for revenue, styled for the night streets of Osaka.*
+
+![PWA UI](screen.png)
