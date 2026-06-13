@@ -1,0 +1,30 @@
+# ==========================================
+# 多言語化案内ツール：外部URL・動画設定ファイル
+# ==========================================
+
+# 02_大阪城のドローン案内動画（YouTube埋め込み用）
+URL_CASTLE_VIDEO=https://www.youtube.com/embed/ENo7vz7jtac?autoplay=1&mute=1&loop=1&playlist=ENo7vz7jtac
+
+# 03_UNIVERSAL STUDIOS JAPAN (USJ公式サイト)
+URL_USJ_OFFICIAL=https://www.osaka-tickets.com/ja/universal-studios-japan/?ci=2&cm=555704613_1299624024200564_c_o_usj_e_{extensionid}&msclkid=7fec61ef09891217e8510bf147db16e1&utm_source=bing&utm_medium=cpc&utm_campaign=Osaka%20-%20Universal%20Studios%20Japan%20-%20Japanese%20-%20All%20-%20Search%20-%20All%20-%20All%20-%20cid1651&utm_term=usj&utm_content=Generic%20-%20Exact%20-%20English%20-%20USJ
+
+# 04_通天閣公式サイト
+URL_TSUTEN_OFFICIAL=https://tsutenkaku.co.jp/index.html
+
+# 05_天神橋筋商店街公式サイト
+URL_TENJIN_OFFICIAL=https://www.tenjin123.com/
+
+# 06_かに道楽公式サイト（背景動画ストリーミング用）
+URL_KANI_OFFICIAL=https://douraku.co.jp/
+
+# 07_本せきぐち公式サイト
+URL_SEKIGUCHI_OFFICIAL=https://honsekiguti.gorp.jp/
+
+# 08_炭火焼うなぎ魚伊（メニューページ）
+URL_UOI_OFFICIAL=https://www.sumiyaki-unagi.com/menu/
+
+# 09_ジャンボ総本店公式サイト（iframe埋め込み用）
+URL_JUMBO_OFFICIAL=https://www.takoyaki.co.jp/
+
+# 12_おてんばキッチン（めぐちゃん公式Instagram）
+URL_OTENBA_INSTAGRAM=https://www.instagram.com/otenbamegumi/

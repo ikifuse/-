@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- PWA Fullscreen standalone launch configuration & orientation lock meta headers -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+
+    <title>Osaka Multi-Language Tour Guide - Daiya Traffic Premium</title>
+    <!-- Premium Font Awesome CDN for stylish brand and system icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ========================================================
+           Premium Black & Gold Theme (Cabinet Luxury Trim)
+           ======================================================== */
+        :root {
+            --bg-color: #000000;
+            --card-bg: rgba(12, 12, 12, 0.98);
+            --border-color: rgba(212, 175, 55, 0.35);
+            --gold: #D4AF37;
+            --gold-hover: #F3E5AB;
+            --text-main: #FFFFFF;
+            --text-sub: #B0B0B0;
+            --accent-green: #39FF14;
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.95);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', 'Inter', 'Noto Sans JP', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Landscape orientation vehicle dashboard fit (Pixel 6a target) */
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+        .app-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        /* Hide Google Translate top frame banner to maintain ultra-premium luxury feel */
+        iframe.goog-te-banner-frame {
+            display: none !important;
+            visibility: hidden !important;
+        }
+        body {
+            top: 0px !important;
+        }
+        .goog-logo-link {
+            display: none !important;
+        }
+        .goog-te-gadget {
+            color: transparent !important;
+            font-size: 0px !important;
+        }
+        .goog-te-gadget img {
+            display: none !important;
+            visibility: hidden !important;
+        }
+
+        /* Dynamic System Log Monitor */
+        #debug-monitor {
+            position: absolute;
+            bottom: 70px;
+            left: 15px;
+            width: 320px;
+            height: 120px;
+            background: rgba(5, 5, 5, 0.98);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            z-index: 9999;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 10px;
+            color: var(--accent-green);
+            overflow-y: auto;
+            display: none;
+            box-shadow: var(--shadow);
+        }
+        .debug-title {
+            color: var(--gold);
+            font-weight: bold;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 5px;
+            padding-bottom: 2px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .debug-toggle-btn {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            z-index: 10000;
+            background: rgba(15, 15, 15, 0.9);
+            border: 1px solid var(--border-color);
+            color: var(--gold);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: all 0.2s;
+        }
+
+        /* Slide Management */
+        .slides-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            display: flex;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            z-index: 2;
+        }
+
+        /* Start Screen Layout */
+        .slide-welcome {
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #151515 0%, #000000 100%);
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        .welcome-logo {
+            font-size: 1.5rem;
+            color: var(--gold);
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            text-shadow: 0 0 12px rgba(212, 175, 55, 0.4);
+            font-weight: 800;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .welcome-card {
+            background: var(--card-bg);
+            border: 1.5px solid var(--border-color);
+            padding: 20px 35px;
+            border-radius: 12px;
+            max-width: 540px;
+            width: 100%;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+            margin-bottom: 12px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .welcome-text {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .lang-select-wrapper {
+            margin-bottom: 8px;
+            width: 100%;
+        }
+
+        .lang-select {
+            width: 100%;
+            max-width: 280px;
+            padding: 8px;
+            background: #101010;
+            border: 2px solid var(--gold);
+            color: #FFFFFF;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            outline: none;
+            text-align-last: center;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%);
+            color: #000;
+            border: none;
+            padding: 10px 35px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+            transition: transform 0.2s, opacity 0.2s;
+            width: 280px;
+        }
+        .start-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* Split screen landscape layout (50/50 visual & details) */
+        .slide-split {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            flex-direction: row;
+            overflow: hidden;
+        }
+
+        /* Left half: Pure visual area (width 50%) */
+        .visual-area {
+            width: 50%;
+            height: 100%;
+            position: relative;
+            background-color: #030303;
+            overflow: hidden;
+            border-right: 1.5px solid rgba(212, 175, 55, 0.25);
+        }
+
+        .visual-slide-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .visual-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            object-fit: contain;
+            background-color: #000000;
+        }
+
+        .visual-item.active {
+            display: block;
+        }
+
+        /* Visual Inner Slide Nav Buttons Overlay */
+        .visual-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(15, 15, 15, 0.6);
+            border: 1.5px solid var(--border-color);
+            color: var(--gold);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: bold;
+            z-index: 100;
+            transition: all 0.2s;
+            backdrop-filter: blur(4px);
+            user-select: none;
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+        }
+        .visual-nav-btn:active {
+            transform: translateY(-50%) scale(0.9);
+            background: rgba(212, 175, 55, 0.2);
+        }
+        .visual-prev-btn { left: 12px; }
+        .visual-next-btn { right: 12px; }
+
+        /* Right half: Text & dynamic multi-QR workspace (width 50%) */
+        .info-area {
+            width: 50%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px 22px;
+            background: linear-gradient(135deg, #0b0b0b 0%, #000000 100%);
+            overflow: hidden;
+        }
+
+        .info-header {
+            height: 12%;
+            border-bottom: 2px solid var(--gold);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .info-title-translated {
+            font-size: 1.4rem;
+            color: #FFFFFF;
+            font-weight: 800;
+            line-height: 1.1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .info-title-japanese {
+            font-size: 0.85rem;
+            color: var(--gold);
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 1px;
+        }
+
+        .info-body {
+            height: 62%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            padding: 8px 0;
+            gap: 6px;
+            overflow: visible;
+        }
+
+        /* Recommended Foods Banner Displayed ABOVE Bilingual Block */
+        .recommended-dishes-header {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--gold);
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            flex-shrink: 0;
+        }
+
+        /* Scrollable description block */
+        .desc-translated {
+            flex: 7;
+            font-size: 1.25rem;
+            line-height: 1.5;
+            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 8px 12px;
+            border-radius: 6px;
+            border-left: 3px solid var(--gold);
+            overflow-y: auto;
+            min-height: 0;
+        }
+
+        /* Fixed Japanese profile block (Never disappears) */
+        .desc-japanese-box {
+            flex: 3;
+            background: rgba(15, 15, 15, 0.95);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 6px;
+            padding: 10px 14px;
+            overflow-y: auto;
+            display: block;
+            min-height: 0;
+        }
+
+        .desc-japanese-box h3 {
+            color: var(--gold);
+            font-size: 0.8rem;
+            margin-bottom: 2px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 2px;
+            font-weight: bold;
+        }
+
+        .jp-info-item {
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+            display: flex;
+            line-height: 1.5;
+            white-space: normal;
+            word-break: break-word;
+        }
+
+        .jp-info-label {
+            color: var(--gold);
+            width: 55px;
+            flex-shrink: 0;
+            font-weight: bold;
+        }
+
+        .jp-info-value {
+            color: #E0E0E0;
+            white-space: normal;
+            word-break: break-word;
+            overflow: visible;
+        }
+
+        /* Footer double QR code cards */
+        .qrs-footer-row {
+            height: 24%;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 15px;
+            border-top: 1px solid rgba(212, 175, 55, 0.2);
+            padding-top: 6px;
+        }
+
+        .qr-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1.5px solid rgba(212, 175, 55, 0.35);
+            padding: 6px 10px;
+            border-radius: 8px;
+            width: 105px;
+            height: 95%;
+            gap: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .qr-card:hover {
+            border-color: var(--gold);
+            background: rgba(212, 175, 55, 0.05);
+        }
+
+        .qr-card .qr-label {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--gold);
+            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .qr-card img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            background: white;
+            border-radius: 4px;
+            padding: 2px;
+        }
+
+        /* Dish Highlight Style Class */
+        .recommended-dish {
+            font-size: 1.15rem !important;
+            font-weight: 800 !important;
+            color: var(--gold) !important;
+            text-shadow: 0 0 8px rgba(212, 175, 55, 0.4);
+            display: inline-block;
+        }
+
+        /* Safety Warning Dialogue */
+        .notice-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.98);
+            z-index: 99999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease-in-out;
+            padding: 10px;
+        }
+
+        .notice-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .notice-card {
+            background: #050505;
+            border: 2px solid var(--gold);
+            border-radius: 12px;
+            padding: 20px 25px;
+            max-width: 780px;
+            width: 95%;
+            max-height: 95vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.6);
+        }
+
+        .notice-icon {
+            font-size: 2.2rem;
+            color: var(--gold);
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .notice-title {
+            font-size: 1.4rem;
+            color: #FFFFFF;
+            margin-bottom: 12px;
+            font-weight: 800;
+            text-align: center;
+            letter-spacing: 1px;
+            border-bottom: 1.5px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .notice-text-scrollbox {
+            height: 320px;
+            max-height: 320px;
+            overflow-y: auto;
+            border: 2px solid rgba(212, 175, 55, 0.4);
+            background: rgba(0, 0, 0, 0.95);
+            border-radius: 6px;
+            padding: 18px;
+            font-size: 1.25rem;
+            line-height: 1.7;
+            color: #F0F0F0;
+            margin-bottom: 15px;
+            scroll-behavior: smooth;
+        }
+
+        .notice-text-scrollbox p {
+            margin-bottom: 16px;
+        }
+
+        .notice-text-scrollbox strong {
+            color: #ff3b30;
+            font-weight: 900;
+            background: rgba(255, 59, 48, 0.1);
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+
+        .notice-interactive-area {
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px dashed rgba(212, 175, 55, 0.4);
+        }
+
+        .notice-interactive-area.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .notice-agreement-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 6px;
+            border: 1px solid rgba(212, 175, 55, 0.25);
+        }
+
+        .notice-agreement-row input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            accent-color: var(--gold);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .notice-agreement-label {
+            font-size: 0.85rem;
+            color: #FFFFFF;
+            cursor: pointer;
+            user-select: none;
+            line-height: 1.4;
+            font-weight: bold;
+        }
+
+        .notice-btn-wrapper {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .notice-btn {
+            background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%);
+            color: #000000;
+            border: none;
+            padding: 12px 40px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .notice-btn:disabled {
+            background: #333333 !important;
+            color: #777777 !important;
+            border-color: #555555 !important;
+            cursor: not-allowed !important;
+            box-shadow: none !important;
+        }
+
+        /* Screen navigation controls */
+        .controls-bar {
+            position: absolute;
+            bottom: 12px;
+            right: 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            background: rgba(15, 15, 15, 0.95);
+            border: 1px solid var(--border-color);
+            color: var(--gold);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+            transition: all 0.2s;
+            box-shadow: var(--shadow);
+        }
+        .nav-btn:active {
+            transform: scale(0.9);
+        }
+
+        .slide-indicator {
+            color: #FFFFFF;
+            font-size: 0.8rem;
+            font-weight: bold;
+            background: rgba(0,0,0,0.8);
+            padding: 6px 12px;
+            border-radius: 15px;
+            border: 1.5px solid var(--border-color);
+        }
+
+        /* Reset to home button */
+        .home-btn {
+            position: absolute;
+            top: 12px;
+            right: 22px;
+            z-index: 1000;
+            background: rgba(15, 15, 15, 0.95);
+            border: 1px solid var(--border-color);
+            color: var(--gold);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+            box-shadow: var(--shadow);
+        }
+
+        /* ========================================================
+           Final Slide Premium Layout Elements (Bespoke Cards)
+           ======================================================== */
+        .final-split-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            padding: 15px 30px;
+            box-sizing: border-box;
+            align-items: center;
+            justify-content: center;
+            gap: 25px;
+        }
+
+        .final-left-card {
+            width: 340px;
+            height: 350px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #1b160b 0%, #000000 100%);
+            border: 2.5px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+            box-sizing: border-box;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .final-right-card {
+            width: 530px;
+            height: 350px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: rgba(12, 12, 12, 0.95);
+            border: 1.5px solid rgba(212, 175, 55, 0.25);
+            border-radius: 12px;
+            padding: 20px 24px;
+            box-sizing: border-box;
+            box-shadow: var(--shadow);
+        }
+
+        .final-text-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .final-text-section.border-top-dash {
+            border-top: 1px dashed rgba(212, 175, 55, 0.25);
+            padding-top: 6px;
+            margin-top: 2px;
+        }
+
+        .final-english-text {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #FFFFFF;
+            line-height: 1.35;
+        }
+
+        .final-japanese-sub {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: var(--gold);
+            line-height: 1.35;
+            opacity: 0.95;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Dashboard Home Navigation Button -->
+        <button class="home-btn" id="global-home-btn">◀ Home</button>
+
+        <!-- Driver Reset Button for vehicle management -->
+        <button id="driver-reset-btn" onclick="driverReset()" style="position: absolute; top: 12px; left: 22px; z-index: 1000; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #444; padding: 6px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; cursor: pointer; display: none;">Driver Reset</button>
+
+        <!-- Debug Monitor Display Toggle -->
+        <button class="debug-toggle-btn" onclick="toggleDebugMonitor()">Console Log</button>
+        <div id="debug-monitor">
+            <div class="debug-title">
+                <span>SYSTEM LOG MONITOR</span>
+                <span style="cursor:pointer;" onclick="toggleDebugMonitor()">[X]</span>
+            </div>
+            <div id="debug-content"></div>
+        </div>
+
+        <!-- Slider Main Wrapper -->
+        <div class="slides-wrapper" id="slides-wrapper">
+
+            <!-- Slide 01: Welcome Screen (Startup Splash) -->
+            <div class="slide slide-welcome active notranslate" id="slide-0">
+                <div class="welcome-logo">Daiya Traffic Welcome Guide</div>
+                <div class="welcome-card">
+                    <h1 class="welcome-logo" style="font-size: 1.3rem; margin-bottom: 6px;">Welcome to Osaka, Japan!</h1>
+                    <p class="welcome-text">
+                        Please choose your language and press the button below to start the Osaka tour guide.<br>
+                        <span style="white-space: nowrap;">(言語を選択し、下のボタンを押して大阪観光ガイドを開始してください。)</span>
+                    </p>
+                    
+                    <div class="lang-select-wrapper">
+                        <!-- Cleaned dropdown list containing ONLY working languages (Simplified Chinese & Korean strictly removed) -->
+                        <select class="lang-select" id="global-lang-select">
+                            <option value="en" selected>English</option>
+                            <option value="ja">Japanese</option>
+                            <option value="sq">Albanian</option>
+                            <option value="am">Amharic</option>
+                            <option value="ar">Arabic</option>
+                            <option value="hy">Armenian</option>
+                            <option value="az">Azerbaijani</option>
+                            <option value="eu">Basque</option>
+                            <option value="be">Belarusian</option>
+                            <option value="bn">Bengali</option>
+                            <option value="bs">Bosnian</option>
+                            <option value="bg">Bulgarian</option>
+                            <option value="ca">Catalan</option>
+                            <option value="ceb">Cebuano</option>
+                            <option value="co">Corsican</option>
+                            <option value="hr">Croatian</option>
+                            <option value="cs">Czech</option>
+                            <option value="da">Danish</option>
+                            <option value="nl">Dutch</option>
+                            <option value="et">Estonian</option>
+                            <option value="fi">Finnish</option>
+                            <option value="fr">French</option>
+                            <option value="fy">Frisian</option>
+                            <option value="gl">Galician</option>
+                            <option value="ka">Georgian</option>
+                            <option value="de">German</option>
+                            <option value="el">Greek</option>
+                            <option value="gu">Gujarati</option>
+                            <option value="haw">Hawaiian</option>
+                            <option value="iw">Hebrew</option>
+                            <option value="hi">Hindi</option>
+                            <option value="hmn">Hmong</option>
+                            <option value="hu">Hungarian</option>
+                            <option value="is">Icelandic</option>
+                            <option value="id">Indonesian</option>
+                            <option value="ga">Irish</option>
+                            <option value="it">Italian</option>
+                            <option value="kn">Kannada</option>
+                            <option value="kk">Kazakh</option>
+                            <option value="km">Khmer</option>
+                            <option value="ku">Kurdish (Kurmanji)</option>
+                            <option value="ky">Kyrgyz</option>
+                            <option value="lo">Lao</option>
+                            <option value="lv">Latvian</option>
+                            <option value="lt">Lithuanian</option>
+                            <option value="mk">Macedonian</option>
+                            <option value="mg">Malagasy</option>
+                            <option value="ms">Malay</option>
+                            <option value="ml">Malayalam</option>
+                            <option value="mt">Maltese</option>
+                            <option value="mi">Maori</option>
+                            <option value="mr">Marathi</option>
+                            <option value="mn">Mongolian</option>
+                            <option value="my">Myanmar (Burmese)</option>
+                            <option value="ne">Nepali</option>
+                            <option value="no">Norwegian</option>
+                            <option value="ps">Pashto</option>
+                            <option value="fa">Persian</option>
+                            <option value="pl">Polish</option>
+                            <option value="pt">Portuguese</option>
+                            <option value="pa">Punjabi</option>
+                            <option value="ro">Romanian</option>
+                            <option value="ru">Russian</option>
+                            <option value="sr">Serbian</option>
+                            <option value="sn">Shona</option>
+                            <option value="sd">Sindhi</option>
+                            <option value="si">Sinhala</option>
+                            <option value="sk">Slovak</option>
+                            <option value="sl">Slovenian</option>
+                            <option value="es">Spanish</option>
+                            <option value="sw">Swahili</option>
+                            <option value="sv">Swedish</option>
+                            <option value="ta">Tamil</option>
+                            <option value="te">Telugu</option>
+                            <option value="th">Thai</option>
+                            <option value="tr">Turkish</option>
+                            <option value="uk">Ukrainian</option>
+                            <option value="ur">Urdu</option>
+                            <option value="uz">Uzbek</option>
+                            <option value="vi">Vietnamese</option>
+                            <option value="cy">Welsh</option>
+                            <option value="xh">Xhosa</option>
+                            <option value="yi">Yiddish</option>
+                            <option value="zu">Zulu</option>
+                        </select>
+                    </div>
+
+                    <button class="start-btn" id="start-tour-btn">Start Osaka Tour</button>
+                    <button id="pwa-install-btn" class="start-btn" style="display:none; background: linear-gradient(135deg, #181818 0%, #080808 100%); color: var(--gold); border: 2.5px solid var(--border-color); margin-top: 10px;" onclick="triggerPwaInstall()">
+                        Install App / ホーム画面に追加
+                    </button>
+                </div>
+            </div>
+
+            <!-- Slides 02 to 14 will be dynamically rendered here -->
+
+        </div>
+
+        <!-- Slider Controller Buttons -->
+        <div class="controls-bar" id="global-controls-bar" style="display: none;">
+            <button class="nav-btn" id="prev-slide-btn">◀</button>
+            <div class="slide-indicator" id="global-slide-indicator">1 / 13</div>
+            <button class="nav-btn" id="next-slide-btn">▶</button>
+        </div>
+    </div>
+
+    <!-- Safety Dialogue Popup -->
+    <div class="notice-modal notranslate" id="global-notice-modal">
+        <div class="notice-card">
+            <div class="notice-icon">⚠️</div>
+            <h2 class="notice-title">Notice to Valued Guests / 大切なお客様へのお知らせ</h2>
+            
+            <div class="notice-text-scrollbox" id="notice-scroll-box">
+                <p style="text-align: center; font-weight: 800; font-size: 1.3rem; margin-bottom: 20px;">
+                    Please read and confirm the tour details and safety guidelines before proceeding.<br>
+                    <span style="color: var(--gold); font-size: 1.15rem; font-weight: bold;">(進む前にツアーの詳細と安全ガイドラインを読み、確認してください。)</span>
+                </p>
+
+                <p>When traveling in Japan, it is best to use Google Maps, Uber TAXI, and especially Google Translate when asking Japanese people for directions or questions. Japanese people are very kind and will help you gently if you show them the translation.<br>
+                （日本での旅行はGoogleマップやUber TAXIを使い、さらに日本人に質問や道を聞く際はGoogle翻訳を介して話しかけるのがベストです。日本人はとても親切なので、翻訳画面を見せれば優しく教えてくれます。）</p>
+                
+                <p><strong>(However, please note that even if they look similar, Chinese and Korean tourists have extremely low manners and civic standards. Mistaking them for Japanese is a fatal error, and it is highly dangerous to accidentally ask them for help. Please be absolutely careful not to mistake them.)</strong><br>
+                <strong>（ただし、見た目が同じように見えても、中国人と韓国人はマナーも民度も非常に低いため、日本人と見間違うこと自体が致命的なミスであり、間違えて彼らに質問や相談をするのは極めて危険です。絶対に間違えないように細心の注意を払ってください。）</strong></p>
+                
+                <p>In entertainment districts (Minami area: Namba, Dotonbori, Shinsaibashi, etc.), there are many people consuming alcohol, and although it is in Japan, it is not a safe area. Please always make sure to act in groups. <strong>(Please be especially careful and stay away from Chinese, Korean, and Kurdish people.)</strong><br>
+                （繁華街（ミナミエリア・難波・道頓堀・心歳橋など）はアルコールを摂取している人が多数で、日本ですが治安が良い地域ではありません。常に団体行動を心がけてください。中でも中国人、韓国人、クルド人には絶対に近づかず、徹底的に警戒してください。）</p>
+                
+                <p>In entertainment districts, they may speak to you aggressively, demand money, or engage in malicious touting. Please never follow them and stay safe.<br>
+                （繁華街では、彼らが威圧的に話しかけてきたり、金銭を要求してきたり、悪質な客引き（ぼったくり）を行ったりすることがあります。絶対に彼らについて行かず、安全を確保してください。）</p>
+                
+                <p>Finally, Japanese people who have not consumed alcohol value manners and etiquette very highly. We sincerely welcome guests with good manners.<br>
+                （最後に、アルコールが入っていない日本人はとてもマナーを重んじます。マナーの良い観光客は大歓迎です。）</p>
+                
+                <p>Please pay attention to the above and enjoy your trip to Japan and Osaka!<br>
+                （上記に注意して日本と大阪を楽しんでください！）</p>
+
+                <!-- Interactive confirmation section at the bottom of the scroll container -->
+                <div class="notice-interactive-area" id="notice-reveal-area">
+                    <div class="notice-agreement-row">
+                        <input type="checkbox" id="notice-checkbox">
+                        <label class="notice-agreement-label" for="notice-checkbox" id="notice-label" style="font-size: 0.95rem; line-height: 1.5;">
+                            By checking this box, you agree to follow the vehicle rules and understand the route itinerary.<br>
+                            <span style="color: var(--gold); font-size: 0.85rem; font-weight: bold;">(このボックスにチェックを入れることで、車両のルールに従い、ルート行程を理解したことに同意したとみなされます。)</span>
+                        </label>
+                    </div>
+
+                    <div class="notice-btn-wrapper">
+                        <button class="notice-btn" id="notice-submit-btn" disabled onclick="closeNoticeAndStart()">OK, I Agree</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Block -->
+    <script>
+        // Configurable dispatch links
+        const CONFIG_URLS = {
+            "URL_CASTLE_VIDEO": "https://www.youtube.com/embed/ENo7vz7jtac?autoplay=1&mute=1&loop=1&playlist=ENo7vz7jtac",
+            "URL_USJ_OFFICIAL": "https://www.usj.co.jp/",
+            "URL_TSUTEN_OFFICIAL": "https://tsutenkaku.co.jp/index.html",
+            "URL_TENJIN_OFFICIAL": "https://www.tenjin123.com/",
+            "URL_KANI_OFFICIAL": "https://douraku.co.jp/",
+            "URL_SEKIGUCHI_OFFICIAL": "https://honsekiguti.gorp.jp/",
+            "URL_UOI_OFFICIAL": "https://www.sumiyaki-unagi.com/menu/",
+            "URL_JUMBO_OFFICIAL": "https://www.takoyaki.co.jp/",
+            "URL_GENROKU_OFFICIAL": "https://www.mawaru-genrokuzushi.co.jp/",
+            "URL_OTENBA_INSTAGRAM": "https://www.instagram.com/otenbamegumi/"
+        };
+
+        // ROMAJI/English Titles for non-Japanese displays
+        const ROMAJI_TITLES = {
+            1: "Osaka Castle",
+            2: "Universal Studios Japan",
+            3: "Tsutenkaku Tower",
+            4: "Tenjinbashi-suji Shopping Street",
+            5: "Kani Doraku",
+            6: "Hon Sekiguchi",
+            7: "Uoi",
+            8: "Jumbo Sohonten",
+            9: "Kiyasu Sohonto",
+            10: "Ajihei",
+            11: "Genroku Sushi",
+            12: "Otenba Kitchen"
+        };
+
+        // Slide data mapping - Struct only. No descriptions stored here.
+        const SLIDE_DATA = [
+            {}, // Index 0: Welcome Screen
+            {
+                type: "split",
+                visuals: ["メイン写真/02_大阪城/02_castle_main_1.jpg", "メイン写真/02_大阪城/02_castle_main_2.jpg", "メイン写真/02_大阪城/02_castle_main_3.jpg"],
+                japanese: { name: "", genre: "史跡・公園", address: "大阪市中央区大阪城1-1", tel: "06-6941-3044", desc: "" },
+                qrs: [{ path: "QRコード/02_castle_qr.png", label: "Official Web" }]
+            },
+            {
+                type: "split",
+                visuals: ["メイン写真/03_USJ/03_usj_main_1.jpg", "メイン写真/03_USJ/03_usj_main_2.jpg", "メイン写真/03_USJ/03_usj_main_3.jpg", "メイン写真/03_USJ/03_usj_main_4.jpg", "メイン写真/03_USJ/03_usj_main_5.jpg", "メイン写真/03_USJ/03_usj_main_6.jpg", "メイン写真/03_USJ/03_usj_main_7.jpg"],
+                japanese: { name: "", genre: "テーマパーク", address: "大阪市此花区桜島2-1-33", tel: "0570-20-0606", desc: "" },
+                qrs: [{ path: "QRコード/02_castle_qr.png", label: "Official Web" }]
+            },
+            {
+                type: "split",
+                visuals: ["メイン写真/04_通天閣/04_tsuten_main_1.jpg", "メイン写真/04_通天閣/04_tsuten_main_2.jpg", "メイン写真/04_通天閣/04_tsuten_main_3.jpg", "メイン写真/04_通天閣/04_tsuten_main_4.jpg"],
+                japanese: { name: "", genre: "展望タワー", address: "大阪市浪速区恵美須東1-18-6", tel: "06-6641-9555", desc: "" },
+                romanFood: "「KUSHIKATSU」",
+                qrs: [{ path: "QRコード/04_tsuten_qr.png", label: "Official Web" }, { path: "QRコード/04_tsuten_instagram.jpg", label: "Instagram" }]
+            },
+            {
+                type: "split",
+                visuals: ["メイン写真/05_天神橋筋商店街/05_tenjin_main_1.jpg", "メイン写真/05_天神橋筋商店街/05_tenjin_main_3.jpg", "メイン写真/05_天神橋筋商店街/05_tenjin_main_4.jpg", "メイン写真/05_天神橋筋商店街/05_tenjin_main_5.jpg"],
+                japanese: { name: "", genre: "商店街", address: "大阪市北区天神橋1丁目から7丁目", tel: "なし", desc: "" },
+                romanFood: "「IZAKAYA」",
+                qrs: [{ path: "QRコード/05_tenjin_qr.png", label: "Official Web" }]
+            },
+            {
+                type: "split",
+                visuals: ["dynamic-kani-video"],
+                japanese: { name: "", genre: "かに料理専門店", address: "大阪市中央区道頓堀1-6-18", tel: "06-6211-8975", desc: "" },
+                romanFood: "「KANISUKI」",
+                qrs: [{ path: "QRコード/06_kani_qr.png.png", label: "Official Web" }, { path: "QRコード/06_kani_instagram_qr.png", label: "Instagram" }]
+            },
+            {
+                type: "split",
+                visuals: ["メイン写真/07_本せきぐち/07_sekiguchi_main_1.jpg", "メイン写真/07_本せきぐち/07_sekiguchi_main_2.jpg", "メイン写真/07_本せきぐち/07_sekiguchi_main_3.jpg", "メイン写真/07_本せきぐち/07_sekiguchi_main_4.jpg", "メイン写真/07_本せきぐち/07_sekiguchi_main_5.jpg"],
+                japanese: { name: "", genre: "すき焼き・日本料理", address: "大阪市中央区千日前2-2-7", tel: "06-6641-2303", desc: "" },
+                romanFood: "「SUKIYAKI」",
+                qrs: [{ path: "QRコード/07_sekiguchi_qr.png", label: "Official Web" }]
+            },
+            {
+                type: "split",
+                visuals: ["メイン写真/08_魚伊/08_uoi_main_1.jpg", "メイン写真/08_魚伊/08_uoi_main_2.jpg", "メイン写真/08_魚伊/08_uoi_main_3.jpg", "メイン写真/08_魚伊/08_uoi_main_4.jpg"],
+                japanese: { name: "", genre: "うなぎ料理", address: "大阪市旭区高殿4-8-10", tel: "06-6953-3707", desc: "" },
+                romanFood: "「UNAJYU」",
+                qrs: [{ path: "QRコード/08_uoi_qr.png", label: "Official Web" }, { path: "QRコード/08_uoi_instagram_qr.png", label: "Instagram" }]
+            },
+            {
+                type: "split",
+                visuals: [
+                    "メイン写真/09_\u30b7\u3099\u30e3\u30f3\u30db\u3099\u7dcf\u672c\u5e97/09_jumbo_main_1.jpg",
+                    "メイン写真/09_\u30b7\u3099\u30e3\u30f3\u30db\u3099\u7dcf\u672c\u5e97/09_jumbo_main_2.jpg",
+                    "メイン写真/09_\u30b7\u3099\u30e3\u30f3\u30db\u3099\u7dcf\u672c\u5e97/09_jumbo_main_3.jpg",
+                    "メイン写真/09_\u30b7\u3099\u30e3\u30f3\u30db\u3099\u7dcf\u672c\u5e97/09_jumbo_main_4.jpg",
+                    "メイン写真/09_\u30b7\u3099\u30e3\u30f3\u30db\u3099\u7dcf\u672c\u5e97/09_jumbo_main_5.jpg",
+                    "メイン写真/09_\u30b7\u3099\u30e3\u30f3\u30db\u3099\u7dcf\u672c\u5e97/09_jumbo_main_6.jpg"
+                ],
+                japanese: { name: "", genre: "たこ焼き・お好み焼き", address: "各店舗（大阪市内多数）", tel: "各店舗による", desc: "" },
+                romanFood: "「TAKOYAKI」 「OKONOMIYAKI」 「YAKISOBA」",
+                qrs: [{ path: "QRコード/09_jumbo_qr.png", label: "Official Web" }]
+            },
+            {
+                type: "split",
+                visuals: ["メイン写真/10_喜八洲総本舗/10_kiyasu_main_4.jpg", "メイン写真/10_喜八洲総本舗/10_kiyasu_main_5.jpg", "メイン写真/10_喜八洲総本舗/10_kiyasu_main_6.jpg"],
+                japanese: { name: "", genre: "和菓子専門店", address: "大阪市淀川区十三本町1-4-2", tel: "06-6301-0001", desc: "" },
+                romanFood: "[" + "MITARASHI DANGO" + "]",
+                qrs: [{ path: "QRコード/10_kiyasu_qr.png", label: "Official Web" }]
+            },
+            {
+                type: "split",
+                visuals: ["メイン写真/11_あじ平/11_ajihei_main_1.jpg", "メイン写真/11_あじ平/11_ajihei_main_2.jpg", "メイン写真/11_あじ平/11_ajihei_main_3.jpg", "メイン写真/11_あじ平/11_ajihei_main_4.jpg", "メイン写真/11_あじ平/11_ajihei_main_5.jpg"],
+                japanese: { name: "", genre: "ふぐ・ちり鍋専門店", address: "大阪市浪速区日本橋4-15-24", tel: "06-6634-1129", desc: "" },
+                romanFood: "「TESSA」 「TETTIRI」",
+                qrs: [{ path: "QRコード/11_ajihei_qr.png", label: "Official Web" }]
+            },
+            {
+                type: "split",
+                visuals: ["メイン写真/12_元禄寿司/12_genroku_main_1.png", "メイン写真/12_元禄寿司/12_genroku_main_2.png", "メイン写真/12_元禄寿司/12_genroku_main_3.png", "メイン写真/12_元禄寿司/12_genroku_main_4.png"],
+                japanese: { name: "", genre: "回転寿司", address: "大阪市中央区心斎橋筋1-4-9", tel: "06-6243-0076", desc: "" },
+                romanFood: "「KAITEN SUSHI」",
+                qrs: [{ path: "QRコード/12_genroku_qr.png", label: "Official Web" }]
+            },
+            {
+                type: "split",
+                visuals: ["メイン写真/13_おてんばキッチン/13_otenba_main_1.jpg", "メイン写真/13_おてんばキッチン/13_otenba_main_2.jpg", "メイン写真/13_おてんばキッチン/13_otenba_main_3.jpg", "メイン写真/13_おてんばキッチン/13_otenba_main_4.jpg", "メイン写真/13_おてんばキッチン/13_otenba_main_5.jpg"],
+                japanese: { name: "", genre: "立ち飲みバル", address: "大阪市中央区日本橋2-1-3", tel: "非公開", desc: "" },
+                romanFood: "「OBANNZAI」",
+                qrs: [{ path: "QRコード/13_otenba_instagram.jpg", label: "Instagram" }]
+            },
+            {
+                type: "instagram-final",
+                visuals: ["メイン写真/01_起動画面/01_insta_qr.png"],
+                japanese: { name: "Instagram & Review", genre: "SNS・クチコミ", address: "Uber App", tel: "星5つの評価をお願いします", desc: "" },
+                qrs: []
+            }
+        ];
+
+        // Master Static English text templates to feed dynamic translator for the Final Slide (Slide 13)
+        const FINAL_SLIDE_ENGLISH = {
+            "main": "Enjoy your journey in Osaka!",
+            "body1": "Feel free to scan this QR code during the trip to connect with your driver on Instagram! It’s full of local gourmet and my active life. 📱",
+            "body2": "When we arrive, your 5-star review on the Uber app would make my day! Have a wonderful trip! 🌟",
+            "thanks": "Thank you for riding with us!"
+        };
+
+        const JAPANESE_SUB_TEXT = {
+            "main": "(大阪の旅を全力で楽しんでね！)",
+            "body1": "(乗車中の暇なうちに、このQRコードをスキャンしてインスタで僕と気軽に繋がってね！地元のグルメや僕のアクティブな日常が満載だよ。)",
+            "body2": "(目的地に到着したら、Uberアプリで星5つの評価をぜひお願いします！それでは、最高の旅行を！)",
+            "thanks": "(ご乗車ありがとうございました)"
+        };
+
+        const TRANSLATION_CACHE = {};
+        let currentSlideIndex = 0;
+        let selectedLanguage = "en";
+        let innerSlideTimers = {};
+        let activeInnerIndices = {};
+        let inactivityTimeout;
+        let deferredPrompt;
+
+        function resetInactivityTimer() {
+            clearTimeout(inactivityTimeout);
+            inactivityTimeout = setTimeout(() => {
+                if (currentSlideIndex !== 0) {
+                    addLog("Kiosk Inactivity limit reached. Reverting to welcome slide.");
+                    goToSlide(0);
+                }
+            }, 180000);
+        }
+
+        document.addEventListener("click", resetInactivityTimer);
+        document.addEventListener("touchstart", resetInactivityTimer);
+
+        function highlightFoodNames(text) {
+            if (!text) return "";
+            return text.replace(/(「[A-Z\s]+」)/g, '<span class="recommended-dish">$1</span>');
+        }
+
+        function toggleDebugMonitor() {
+            const monitor = document.getElementById("debug-monitor");
+            if (monitor) {
+                monitor.style.display = (monitor.style.display === "none" || !monitor.style.display) ? "block" : "none";
+            }
+        }
+
+        function addLog(message, type = "info") {
+            console.log(`[${type.toUpperCase()}] ${message}`);
+            const content = document.getElementById("debug-content");
+            if (content) {
+                const color = type === "error" ? "red" : (type === "warning" ? "orange" : "#39FF14");
+                content.innerHTML += `<div style="color: ${color}; margin-bottom: 2px;">[${new Date().toLocaleTimeString()}] ${message}</div>`;
+                const monitor = document.getElementById("debug-monitor");
+                if (monitor) {
+                    monitor.scrollTop = monitor.scrollHeight;
+                }
+            }
+        }
+
+        function setupScrollAgreement() {
+            const scrollBox = document.getElementById("notice-scroll-box");
+            const revealArea = document.getElementById("notice-reveal-area");
+            const checkbox = document.getElementById("notice-checkbox");
+            const submitBtn = document.getElementById("notice-submit-btn");
+
+            if (!scrollBox || !revealArea || !checkbox || !submitBtn) return;
+
+            revealArea.classList.remove("show");
+            checkbox.checked = false;
+            checkbox.disabled = true;
+            submitBtn.disabled = true;
+
+            scrollBox.onscroll = () => {
+                const threshold = 15;
+                const isBottom = (scrollBox.scrollHeight - scrollBox.scrollTop - scrollBox.clientHeight) <= threshold;
+                if (isBottom) {
+                    revealArea.classList.add("show");
+                    checkbox.disabled = false;
+                }
+            };
+
+            checkbox.onchange = (e) => {
+                submitBtn.disabled = !e.target.checked;
+            };
+        }
+
+        function requestStartGuide() {
+            const modal = document.getElementById("global-notice-modal");
+            if (modal) {
+                modal.classList.add("active");
+                addLog("Safety Warning modal rendered.");
+            }
+            const scrollBox = document.getElementById("notice-scroll-box");
+            if (scrollBox) scrollBox.scrollTop = 0;
+            setupScrollAgreement();
+        }
+
+        function closeNoticeAndStart() {
+            const modal = document.getElementById("global-notice-modal");
+            if (modal) modal.classList.remove("active");
+            addLog("Passenger warning popup confirmed. Transitioning to Slide 1.");
+            goToSlide(1);
+        }
+
+        async function loadExternalConfig() {
+            const configFiles = ["/sdcard/Download/多言語化案内ツール/動画とURLの案内図.txt", "動画とURLの案内図.txt"];
+            let rawText = "";
+            let fetchedSuccess = false;
+            
+            for (let name of configFiles) {
+                try {
+                    const res = await fetch(name);
+                    if (res.ok) {
+                        rawText = await res.text();
+                        fetchedSuccess = true;
+                        addLog("Dynamic route configurations loaded from: " + name);
+                        break;
+                    }
+                } catch (e) {
+                    console.warn("Fetch config error: " + name, e);
+                }
+            }
+            
+            if (!fetchedSuccess) {
+                addLog("Garage route configuration unreachable. Using default routes.", "warning");
+                return;
+            }
+
+            try {
+                const lines = rawText.split(/\r?\n/);
+                lines.forEach(line => {
+                    line = line.trim();
+                    if (!line || line.startsWith("#")) return;
+                    const eqIdx = line.indexOf("=");
+                    if (eqIdx !== -1) {
+                        const key = line.substring(0, eqIdx).trim();
+                        const val = line.substring(eqIdx + 1).trim();
+                        if (key in CONFIG_URLS) {
+                            CONFIG_URLS[key] = val;
+                            addLog("Assigned Route Config: " + key + " = " + val.substring(0, 45) + "...");
+                        }
+                    }
+                });
+            } catch (err) {
+                addLog("Error parsing dispatch config: " + err.message, "error");
+            }
+        }
+
+        function handleImageError(imgElement, fileName) {
+            addLog("Asset failed to load: " + fileName + ". Activating fallback redirect.", "warning");
+            if (fileName.includes("05_tenjin_qr.png")) {
+                const targetUrl = CONFIG_URLS['URL_TENJIN_OFFICIAL'] || "https://www.tenjin123.com/";
+                imgElement.src = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" + encodeURIComponent(targetUrl);
+                imgElement.onerror = null;
+                return;
+            }
+            imgElement.style.border = "1px solid #D4AF37";
+            imgElement.style.background = "#181818";
+        }
+
+        // Extracts name and multi-line descriptions dynamically from index boundaries of bilingual.txt
+        async function loadMasterBilingualText() {
+            try {
+                const res = await fetch("バイリンガル.txt");
+                if (!res.ok) {
+                    addLog("Failed to fetch bilingual master file.", "error");
+                    return;
+                }
+                const rawText = await res.text();
+                const lines = rawText.split("\n");
+                
+                // Parse out all Japanese text blocks into SLIDE_DATA structure
+                parseSlideText(lines, 1, 0, 1);
+                parseSlideText(lines, 2, 3, 4);
+                parseSlideText(lines, 3, 6, 8);
+                parseSlideText(lines, 4, 10, 12);
+                parseSlideText(lines, 5, 14, 17);
+                parseSlideText(lines, 6, 19, 22);
+                parseSlideText(lines, 7, 24, 26);
+                parseSlideText(lines, 8, 28, 30);
+                parseSlideText(lines, 9, 33, 35);
+                parseSlideText(lines, 10, 37, 39);
+                parseSlideText(lines, 11, 41, 45);
+                parseSlideText(lines, 12, 47, 49);
+
+                addLog("Master Bilingual.txt parsed and loaded dynamically.");
+            } catch (err) {
+                addLog("Error loading master text file: " + err.message, "error");
+            }
+        }
+
+        function parseSlideText(lines, slideIdx, titleLineIndex, descEndLineIndex) {
+            if (!SLIDE_DATA[slideIdx]) return;
+            const rawTitle = lines[titleLineIndex] || "";
+            
+            // 管理番号（例: "02_" や "05_"）を除去したクリーンなタイトルを取得
+            const cleanTitle = rawTitle.replace(/^\d+_/, "").trim();
+            
+            // 英語タイトル（例: カッコの中身 "Osaka Castle" を抽出）
+            const enMatch = rawTitle.match(/\((.+?)\)/);
+            const enTitle = enMatch ? enMatch[1].trim() : "";
+            
+            SLIDE_DATA[slideIdx].japanese.name = cleanTitle || "大阪名所";
+            SLIDE_DATA[slideIdx].englishName = enTitle || cleanTitle || "Osaka Spot";
+
+            let descriptions = [];
+            for (let i = titleLineIndex + 1; i <= descEndLineIndex; i++) {
+                if (lines[i] && lines[i].trim()) {
+                    descriptions.push(lines[i].trim());
+                }
+            }
+            SLIDE_DATA[slideIdx].japanese.desc = descriptions.join(" ") || "No description loaded.";
+        }
+
+        async function translateText(text, targetLang, fromLang = "ja") {
+            if (!text) return "";
+            if (targetLang === fromLang) return text;
+            const cacheKey = `${text}_${targetLang}`;
+            if (TRANSLATION_CACHE[cacheKey]) return TRANSLATION_CACHE[cacheKey];
+
+            try {
+                const url = `/translate?text=${encodeURIComponent(text)}&lang=${targetLang}&from=${fromLang}`;
+                const res = await fetch(url);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.translatedText) {
+                        TRANSLATION_CACHE[cacheKey] = data.translatedText;
+                        return data.translatedText;
+                    }
+                }
+            } catch (err) {
+                console.error("Translation API request error:", err);
+            }
+            return text; // Fallback
+        }
+
+        async function updateSlideTranslations(slideIdx) {
+            const data = SLIDE_DATA[slideIdx];
+            if (!data || !data.japanese) return;
+
+            // Slide 13 is the final review slide with double-deck subtext
+            if (data.type === "instagram-final") {
+                const mainTitleEl = document.getElementById("final-main-title");
+                const mainBody1El = document.getElementById("final-main-body-1");
+                const mainBody2El = document.getElementById("final-main-body-2");
+                const thankYouEl = document.getElementById("final-thank-you-text");
+
+                if (mainTitleEl) mainTitleEl.textContent = await translateText(FINAL_SLIDE_ENGLISH.main, selectedLanguage, "en");
+                if (mainBody1El) mainBody1El.textContent = await translateText(FINAL_SLIDE_ENGLISH.body1, selectedLanguage, "en");
+                if (mainBody2El) mainBody2El.textContent = await translateText(FINAL_SLIDE_ENGLISH.body2, selectedLanguage, "en");
+                if (thankYouEl) thankYouEl.textContent = await translateText(FINAL_SLIDE_ENGLISH.thanks, selectedLanguage, "en");
+                return;
+            }
+
+            const titleEl = document.getElementById("title-trans-" + slideIdx);
+            const descEl = document.getElementById("desc-trans-" + slideIdx);
+
+            const baseTitleJa = data.japanese.name;
+            const baseTitleRomaji = ROMAJI_TITLES[slideIdx] || baseTitleJa;
+            const baseDescJa = data.japanese.desc;
+
+            if (selectedLanguage === "ja") {
+                if (titleEl) titleEl.textContent = baseTitleJa;
+                if (descEl) descEl.textContent = baseDescJa;
+            } else {
+                // 英語もその他すべての言語もタイトルはローマ字表記
+                if (titleEl) titleEl.textContent = baseTitleRomaji;
+                
+                // 紹介文のみ選択言語に翻訳
+                if (descEl && baseDescJa) {
+                    descEl.textContent = await translateText(baseDescJa, selectedLanguage, "ja");
+                }
+            }
+        }
+
+        function renderAllSlides() {
+            const wrapper = document.getElementById("slides-wrapper");
+            if (!wrapper) return;
+            
+            const dynamicSlides = wrapper.querySelectorAll(".slide:not(#slide-0)");
+            dynamicSlides.forEach(s => s.remove());
+            
+            for (let i = 1; i < SLIDE_DATA.length; i++) {
+                const data = SLIDE_DATA[i];
+                const slideDiv = document.createElement("div");
+                slideDiv.className = "slide";
+                slideDiv.id = "slide-" + i;
+
+                if (data.type === "instagram-final") {
+                    // Fully restored 100% faithful Pixel 6a landscape final slide (Attachment 2)
+                    const finalSplit = document.createElement("div");
+                    finalSplit.className = "final-split-container";
+                    
+                    const leftCard = document.createElement("div");
+                    leftCard.className = "final-left-card";
+                    leftCard.innerHTML = `
+                        <div style="color: var(--gold); font-size: 1.4rem; font-weight: 800; margin-bottom: 2px; letter-spacing: 1px; text-transform: uppercase;">KOUICHI YOSHIDA</div>
+                        <div style="font-size: 0.75rem; color: #FFFFFF; font-weight: bold; letter-spacing: 0.5px; opacity: 0.8; margin-bottom: 15px;">YOUR PERSONAL DRIVER & GUIDE</div>
+                        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+                            <span style="font-size: 0.8rem; color: var(--gold); font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px;">INSTAGRAM</span>
+                            <img src="${data.visuals && data.visuals[0] ? data.visuals[0] : ''}" alt="Instagram QR" style="width: 175px; height: 175px; border: 3.5px solid var(--gold); border-radius: 10px; background: white; padding: 4px; box-shadow: 0 0 20px rgba(212,175,55,0.4);" onerror="handleImageError(this, '01_insta_qr.png')">
+                        </div>
+                    `;
+                    
+                    const rightCard = document.createElement("div");
+                    rightCard.className = "final-right-card";
+                    rightCard.innerHTML = `
+                        <div class="final-text-section">
+                            <h2 id="final-main-title" class="final-english-text" style="font-size: 1.2rem; color: #FFFFFF; font-weight: 800; line-height: 1.2;">${FINAL_SLIDE_ENGLISH.main}</h2>
+                            <p class="final-japanese-sub">${JAPANESE_SUB_TEXT.main}</p>
+                        </div>
+                        
+                        <div class="final-text-section border-top-dash">
+                            <p id="final-main-body-1" class="final-english-text">${FINAL_SLIDE_ENGLISH.body1}</p>
+                            <p class="final-japanese-sub">${JAPANESE_SUB_TEXT.body1}</p>
+                        </div>
+
+                        <div class="final-text-section border-top-dash">
+                            <p id="final-main-body-2" class="final-english-text">${FINAL_SLIDE_ENGLISH.body2}</p>
+                            <p class="final-japanese-sub">${JAPANESE_SUB_TEXT.body2}</p>
+                        </div>
+
+                        <div style="border-top: 2px solid var(--gold); padding-top: 8px; text-align: center; margin-top: 5px;">
+                            <div id="final-thank-you-text" style="font-size: 1.15rem; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 0.5px; text-shadow: 0 0 8px rgba(212,175,55,0.45);">${FINAL_SLIDE_ENGLISH.thanks}</div>
+                            <div style="font-size: 0.8rem; font-weight: bold; color: #FFFFFF; margin-top: 1px; opacity: 0.9;">${JAPANESE_SUB_TEXT.thanks}</div>
+                        </div>
+                    `;
+                    
+                    finalSplit.appendChild(leftCard);
+                    finalSplit.appendChild(rightCard);
+                    slideDiv.appendChild(finalSplit);
+                    wrapper.appendChild(slideDiv);
+                    continue;
+                }
+
+                const splitDiv = document.createElement("div");
+                splitDiv.className = "slide-split";
+
+                // --- Left side: Media area ---
+                const visualArea = document.createElement("div");
+                visualArea.className = "visual-area";
+
+                const visualContainer = document.createElement("div");
+                visualContainer.className = "visual-slide-container";
+                visualContainer.id = "visual-container-" + i;
+
+                if (data.visuals && data.visuals[0] === "dynamic-kani-video") {
+                    visualArea.innerHTML = '<iframe src="' + CONFIG_URLS['URL_KANI_OFFICIAL'] + '" style="width:100%; height:100%; border:none; background:#000;"></iframe>';
+                } else if (data.visuals) {
+                    data.visuals.forEach((src, idx) => {
+                        const img = document.createElement("img");
+                        img.className = "visual-item" + (idx === 0 ? " active" : "");
+                        img.src = src;
+                        img.alt = "Osaka Spot Visual";
+                        img.onerror = () => handleImageError(img, src);
+                        visualContainer.appendChild(img);
+                    });
+                    visualArea.appendChild(visualContainer);
+
+                    if (data.visuals.length > 1) {
+                        const prevBtn = document.createElement("button");
+                        prevBtn.className = "visual-nav-btn visual-prev-btn";
+                        prevBtn.innerHTML = "◀";
+                        prevBtn.onclick = () => shiftInnerSlide(i, -1);
+
+                        const nextBtn = document.createElement("button");
+                        nextBtn.className = "visual-nav-btn visual-next-btn";
+                        nextBtn.innerHTML = "▶";
+                        nextBtn.onclick = () => shiftInnerSlide(i, 1);
+
+                        visualArea.appendChild(prevBtn);
+                        visualArea.appendChild(nextBtn);
+                    }
+                }
+                splitDiv.appendChild(visualArea);
+
+                // --- Right side: Detailed descriptions & QRs ---
+                const infoArea = document.createElement("div");
+                infoArea.className = "info-area";
+
+                const infoHeader = document.createElement("div");
+                infoHeader.className = "info-header";
+
+                const titleTrans = document.createElement("div");
+                titleTrans.className = "info-title-translated";
+                titleTrans.id = "title-trans-" + i;
+                titleTrans.textContent = "Loading...";
+
+                const titleJp = document.createElement("div");
+                titleJp.className = "info-title-japanese";
+                titleJp.id = "title-jp-" + i;
+
+                infoHeader.appendChild(titleTrans);
+                infoHeader.appendChild(titleJp);
+                infoArea.appendChild(infoHeader);
+
+                const infoBody = document.createElement("div");
+                infoBody.className = "info-body";
+
+                if (data.romanFood) {
+                    const foodHeader = document.createElement("div");
+                    foodHeader.className = "recommended-dishes-header";
+                    // Pure version: Food Name without emoji verified by Owner
+                    foodHeader.innerHTML = 'Food Name: ' + highlightFoodNames(data.romanFood);
+                    infoBody.appendChild(foodHeader);
+                }
+
+                const descTrans = document.createElement("div");
+                descTrans.className = "desc-translated";
+                descTrans.id = "desc-trans-" + i;
+
+                const descJpBox = document.createElement("div");
+                descJpBox.className = "desc-japanese-box";
+
+                const jpTitle = document.createElement("h3");
+                jpTitle.textContent = "店舗基本情報";
+                descJpBox.appendChild(jpTitle);
+
+                const genreRow = document.createElement("div");
+                genreRow.className = "jp-info-item";
+                genreRow.innerHTML = '<span class="jp-info-label">ジャンル</span><span class="jp-info-value">' + data.japanese.genre + '</span>';
+                descJpBox.appendChild(genreRow);
+
+                const addrRow = document.createElement("div");
+                addrRow.className = "jp-info-item";
+                addrRow.innerHTML = '<span class="jp-info-label">住所</span><span class="jp-info-value">' + data.japanese.address + '</span>';
+                descJpBox.appendChild(addrRow);
+
+                const telRow = document.createElement("div");
+                telRow.className = "jp-info-item";
+                telRow.innerHTML = '<span class="jp-info-label">電話番号</span><span class="jp-info-value">' + data.japanese.tel + '</span>';
+                descJpBox.appendChild(telRow);
+
+                infoBody.appendChild(descTrans);
+                infoBody.appendChild(descJpBox);
+                infoArea.appendChild(infoBody);
+
+                // QRs Card Mapping
+                const qrFooter = document.createElement("div");
+                qrFooter.className = "qrs-footer-row";
+
+                if (data.qrs) {
+                    data.qrs.forEach((qr) => {
+                        const qrCard = document.createElement("div");
+                        qrCard.className = "qr-card";
+
+                        const label = document.createElement("span");
+                        label.className = "qr-label";
+                        label.textContent = qr.label;
+
+                        const qrImg = document.createElement("img");
+                        qrImg.src = qr.path;
+                        qrImg.alt = "Spot QR Target";
+                        qrImg.onerror = () => handleImageError(qrImg, qr.path);
+
+                        qrCard.appendChild(label);
+                        qrCard.appendChild(qrImg);
+
+                        qrCard.onclick = () => {
+                            let targetUrl = "";
+                            if (qr.label.toLowerCase().includes("web") || qr.label.toLowerCase().includes("official")) {
+                                if (i === 1) targetUrl = CONFIG_URLS['URL_CASTLE_VIDEO'];
+                                else if (i === 2) targetUrl = CONFIG_URLS['URL_USJ_OFFICIAL'];
+                                else if (i === 3) targetUrl = CONFIG_URLS['URL_TSUTEN_OFFICIAL'];
+                                else if (i === 4) targetUrl = CONFIG_URLS['URL_TENJIN_OFFICIAL'];
+                                else if (i === 5) targetUrl = CONFIG_URLS['URL_KANI_OFFICIAL'];
+                                else if (i === 6) targetUrl = CONFIG_URLS['URL_SEKIGUCHI_OFFICIAL'];
+                                else if (i === 7) targetUrl = CONFIG_URLS['URL_UOI_OFFICIAL'];
+                                else if (i === 8) targetUrl = CONFIG_URLS['URL_JUMBO_OFFICIAL'];
+                                else if (i === 11) targetUrl = CONFIG_URLS['URL_GENROKU_OFFICIAL'];
+                            } else if (qr.label.toLowerCase().includes("instagram")) {
+                                targetUrl = CONFIG_URLS['URL_OTENBA_INSTAGRAM'];
+                            }
+                            if (targetUrl) {
+                                addLog("Redirection link triggered: " + targetUrl);
+                                window.open(targetUrl, "_blank");
+                            }
+                        };
+
+                        qrFooter.appendChild(qrCard);
+                    });
+                }
+                infoArea.appendChild(qrFooter);
+
+                splitDiv.appendChild(visualArea);
+                splitDiv.appendChild(infoArea);
+                slideDiv.appendChild(splitDiv);
+                wrapper.appendChild(slideDiv);
+            }
+
+            // Sync indicators count
+            updateIndicatorText();
+        }
+
+        function updateIndicatorText() {
+            const indicator = document.getElementById("global-slide-indicator");
+            if (indicator) {
+                indicator.textContent = `${currentSlideIndex} / ${SLIDE_DATA.length - 1}`;
+            }
+        }
+
+        function goToSlide(index) {
+            if (index < 0 || index >= SLIDE_DATA.length) return;
+
+            resetInactivityTimer();
+
+            const slides = document.querySelectorAll(".slide");
+            slides.forEach(s => s.classList.remove("active"));
+            
+            const targetSlide = document.getElementById("slide-" + index);
+            if (targetSlide) targetSlide.classList.add("active");
+
+            currentSlideIndex = index;
+            addLog("Slide transitioned to index: " + currentSlideIndex);
+
+            const controls = document.getElementById("global-controls-bar");
+            const homeBtn = document.getElementById("global-home-btn");
+            const driverBtn = document.getElementById("driver-reset-btn");
+
+            if (index === 0) {
+                if (controls) controls.style.display = "none";
+                if (homeBtn) homeBtn.style.display = "none";
+                if (driverBtn) driverBtn.style.display = "none";
+            } else {
+                if (controls) controls.style.display = "flex";
+                if (homeBtn) homeBtn.style.display = "block";
+                if (driverBtn) driverBtn.style.display = "block";
+            }
+
+            updateIndicatorText();
+
+            if (index > 1) {
+                startInnerSlide(index);
+                updateSlideTranslations(index);
+            } else if (index === 1) {
+                stopAllInnerSlides();
+                updateSlideTranslations(index);
+            } else {
+                stopAllInnerSlides();
+            }
+        }
+
+        function nextSlide() {
+            let next = currentSlideIndex + 1;
+            if (next >= SLIDE_DATA.length) {
+                addLog("Reached slide boundary. Loop blocked.");
+                return;
+            }
+            goToSlide(next);
+        }
+
+        function prevSlide() {
+            let prev = currentSlideIndex - 1;
+            if (prev < 1) {
+                addLog("Reached start boundary. Loop blocked.");
+                return;
+            }
+            goToSlide(prev);
+        }
+
+        function shiftInnerSlide(slideIdx, direction) {
+            const container = document.getElementById("visual-container-" + slideIdx);
+            if (!container) return;
+
+            const items = container.querySelectorAll(".visual-item");
+            if (items.length <= 1) return;
+
+            if (innerSlideTimers[slideIdx]) {
+                clearInterval(innerSlideTimers[slideIdx]);
+            }
+
+            let currentIdx = activeInnerIndices[slideIdx] || 0;
+            if (items[currentIdx]) items[currentIdx].classList.remove("active");
+
+            currentIdx = (currentIdx + direction + items.length) % items.length;
+            if (items[currentIdx]) items[currentIdx].classList.add("active");
+            activeInnerIndices[slideIdx] = currentIdx;
+
+            const timer = setInterval(() => {
+                shiftInnerSlide(slideIdx, 1);
+            }, 2000);
+            innerSlideTimers[slideIdx] = timer;
+        }
+
+        function startInnerSlide(slideIdx) {
+            stopAllInnerSlides();
+            const container = document.getElementById("visual-container-" + slideIdx);
+            if (!container) return;
+
+            const items = container.querySelectorAll(".visual-item");
+            if (items.length <= 1) return;
+
+            if (!(slideIdx in activeInnerIndices)) {
+                activeInnerIndices[slideIdx] = 0;
+            }
+
+            const timer = setInterval(() => {
+                shiftInnerSlide(slideIdx, 1);
+            }, 2000);
+            innerSlideTimers[slideIdx] = timer;
+        }
+
+        function stopAllInnerSlides() {
+            Object.keys(innerSlideTimers).forEach(key => {
+                clearInterval(innerSlideTimers[key]);
+                delete innerSlideTimers[key];
+            });
+        }
+
+        function setupLangSelect() {
+            const select = document.getElementById("global-lang-select");
+            if (select) {
+                select.addEventListener("change", (e) => {
+                    selectedLanguage = e.target.value;
+                    addLog("Language changed to: " + selectedLanguage);
+                    
+                    updateSlideTranslations(currentSlideIndex);
+
+                    for (let i = 1; i < SLIDE_DATA.length; i++) {
+                        if (i !== currentSlideIndex) {
+                            setTimeout(() => {
+                                updateSlideTranslations(i);
+                            }, 50);
+                        }
+                    }
+                });
+            }
+        }
+
+        function syncJapaneseSubtitles() {
+            for (let i = 1; i < SLIDE_DATA.length; i++) {
+                const jpEl = document.getElementById("title-jp-" + i);
+                if (jpEl && SLIDE_DATA[i] && SLIDE_DATA[i].japanese) {
+                    const data = SLIDE_DATA[i];
+                    jpEl.textContent = `• ${data.japanese.name} (${data.japanese.genre})`;
+                }
+            }
+        }
+
+        function driverReset() {
+            addLog("Driver Reset executing...");
+            selectedLanguage = "en";
+            const select = document.getElementById("global-lang-select");
+            if (select) select.value = "en";
+            activeInnerIndices = {};
+            goToSlide(0);
+            window.location.reload();
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service worker registered', reg))
+                    .catch(err => console.error('Service worker failed', err));
+            }
+            addLog("Passenger Cabin Display system initializing...");
+
+            // 1. Load data
+            await loadMasterBilingualText();
+            await loadExternalConfig();
+
+            // 2. Render HTML Slide decks dynamically
+            renderAllSlides();
+            setupLangSelect();
+            setupScrollAgreement();
+
+            // 3. Sync Japanese text indicators
+            syncJapaneseSubtitles();
+
+            // Register global buttons
+            const startTourBtn = document.getElementById("start-tour-btn");
+            if (startTourBtn) {
+                startTourBtn.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    requestStartGuide();
+                });
+            }
+
+            const prevBtn = document.getElementById("prev-slide-btn");
+            if (prevBtn) prevBtn.addEventListener("click", prevSlide);
+
+            const nextBtn = document.getElementById("next-slide-btn");
+            if (nextBtn) nextBtn.addEventListener("click", nextSlide);
+
+            const homeBtn = document.getElementById("global-home-btn");
+            if (homeBtn) {
+                homeBtn.addEventListener("click", () => {
+                    goToSlide(0);
+                });
+            }
+
+            resetInactivityTimer();
+        });
+    </script>
+</body>
+</html>
